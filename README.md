@@ -1,4 +1,4 @@
-# Giash - Viash Config Parser
+# Giash - Viash Config Parser and Image Builder
 
 A command-line tool written in Go that parses viash configuration files (`config.vsh.yaml`) and provides structured output of their contents.
 
@@ -158,4 +158,4 @@ The tool provides clear error messages for common issues:
 
 ## License
 
-[Add your license information here]
+GPLv3
