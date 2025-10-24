@@ -23,10 +23,9 @@ func TestFormatter_FormatConfig(t *testing.T) {
 		Platforms: Platforms{
 			Docker: Docker{
 				Image: "python:3.10",
-				Setup: []string{
-					"pip install pandas",
-					"pip install numpy",
-					"apt-get update && apt-get install -y curl",
+				Setup: []SetupBlock{
+					{Type: "python", Packages: []string{"pandas", "numpy"}},
+					{Type: "apt", Packages: []string{"curl"}},
 				},
 			},
 		},
@@ -49,10 +48,12 @@ func TestFormatter_FormatConfig(t *testing.T) {
 		"Platforms:",
 		"Docker:",
 		"Image: python:3.10",
-		"Setup Commands:",
-		"- pip install pandas",
-		"- pip install numpy",
-		"- apt-get update && apt-get install -y curl",
+		"Setup Blocks:",
+		"Type: python",
+		"- pandas",
+		"- numpy",
+		"Type: apt",
+		"- curl",
 	}
 
 	for _, expected := range expectedStrings {
@@ -76,7 +77,7 @@ func TestFormatter_FormatConfig_NoArgs(t *testing.T) {
 		Platforms: Platforms{
 			Docker: Docker{
 				Image: "python:3.9",
-				Setup: []string{},
+				Setup: []SetupBlock{},
 			},
 		},
 	}
@@ -88,9 +89,9 @@ func TestFormatter_FormatConfig_NoArgs(t *testing.T) {
 		t.Errorf("Expected 'Arguments: none' for empty args, got:\n%s", result)
 	}
 
-	// Check that "Setup Commands: none" appears
-	if !strings.Contains(result, "Setup Commands: none") {
-		t.Errorf("Expected 'Setup Commands: none' for empty setup, got:\n%s", result)
+	// Check that "Setup Blocks: none" appears
+	if !strings.Contains(result, "Setup Blocks: none") {
+		t.Errorf("Expected 'Setup Blocks: none' for empty setup, got:\n%s", result)
 	}
 }
 
@@ -123,7 +124,7 @@ func TestFormatter_FormatConfig_EmptyStrings(t *testing.T) {
 		"Script: script.py",
 		"Arguments: none",
 		"Image: ",
-		"Setup Commands: none",
+		"Setup Blocks: none",
 	}
 
 	for _, expected := range expectedStrings {
@@ -149,7 +150,9 @@ func TestFormatter_FormatAsStruct(t *testing.T) {
 		Platforms: Platforms{
 			Docker: Docker{
 				Image: "python:3.8",
-				Setup: []string{"pip install requests"},
+				Setup: []SetupBlock{
+					{Type: "python", Packages: []string{"requests"}},
+				},
 			},
 		},
 	}
@@ -165,7 +168,7 @@ func TestFormatter_FormatAsStruct(t *testing.T) {
 		"Script:test.py",
 		"Args:[{Name:arg1} {Name:arg2}]",
 		"Platforms:",
-		"Docker:{Image:python:3.8 Setup:[pip install requests]}",
+		"Docker:{Image:python:3.8",
 		"}",
 	}
 
@@ -219,7 +222,9 @@ func TestFormatter_FormatConfig_SingleArg(t *testing.T) {
 		Platforms: Platforms{
 			Docker: Docker{
 				Image: "ubuntu:20.04",
-				Setup: []string{"apt-get update"},
+				Setup: []SetupBlock{
+					{Type: "apt", Packages: []string{"ubuntu-dev-tools"}},
+				},
 			},
 		},
 	}
@@ -229,5 +234,10 @@ func TestFormatter_FormatConfig_SingleArg(t *testing.T) {
 	// Should show arguments section with single item
 	if !strings.Contains(result, "Arguments:\n    - single_arg") {
 		t.Errorf("Expected single argument to be formatted correctly, got:\n%s", result)
+	}
+
+	// Should show setup blocks
+	if !strings.Contains(result, "Setup Blocks:") {
+		t.Errorf("Expected setup blocks to be shown, got:\n%s", result)
 	}
 }

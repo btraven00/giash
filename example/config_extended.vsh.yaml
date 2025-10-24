@@ -1,0 +1,54 @@
+functionality:
+  name: data_processor
+  namespace: analysis
+  description: Data processing component with Python and R dependencies
+  script: process_data.py
+  args:
+    - name: input
+    - name: output
+    - name: verbose
+
+platforms:
+  docker:
+    image: python:3.10-slim
+    setup:
+      - type: apt
+        packages:
+          - curl
+          - wget
+          - build-essential
+          - r-base
+          - r-base-dev
+      - type: python
+        packages:
+          - pandas>=1.5.0
+          - numpy
+          - scikit-learn
+          - matplotlib
+          - seaborn
+      - type: r
+        cran:
+          - ggplot2
+          - dplyr
+          - tidyr
+        bioc:
+          - Biostrings
+          - GenomicRanges
+        github:
+          - tidyverse/readr
+      - type: docker
+        run: |
+          mkdir -p /app/data
+          chmod 755 /app/data
+          useradd -m -s /bin/bash appuser
+        env:
+          - PYTHONPATH=/app
+          - R_LIBS_USER=/home/appuser/R/library
+        copy:
+          - requirements.txt /tmp/requirements.txt
+      - type: native
+        script: |
+          echo "Setting up custom environment"
+          ln -s /usr/bin/python3 /usr/bin/python
+          mkdir -p /home/appuser/R/library
+          chown -R appuser:appuser /home/appuser

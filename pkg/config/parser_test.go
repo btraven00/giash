@@ -27,8 +27,10 @@ platforms:
   docker:
     image: python:3.9
     setup:
-      - pip install pandas
-      - pip install numpy
+      - type: python
+        packages:
+          - pandas
+          - numpy
 `
 
 	err := os.WriteFile(configFile, []byte(validYAML), 0644)
@@ -63,8 +65,16 @@ platforms:
 		t.Errorf("Expected docker image 'python:3.9', got '%s'", config.Platforms.Docker.Image)
 	}
 
-	if len(config.Platforms.Docker.Setup) != 2 {
-		t.Errorf("Expected 2 setup commands, got %d", len(config.Platforms.Docker.Setup))
+	if len(config.Platforms.Docker.Setup) != 1 {
+		t.Errorf("Expected 1 setup block, got %d", len(config.Platforms.Docker.Setup))
+	}
+
+	if config.Platforms.Docker.Setup[0].Type != "python" {
+		t.Errorf("Expected setup type 'python', got '%s'", config.Platforms.Docker.Setup[0].Type)
+	}
+
+	if len(config.Platforms.Docker.Setup[0].Packages) != 2 {
+		t.Errorf("Expected 2 packages, got %d", len(config.Platforms.Docker.Setup[0].Packages))
 	}
 }
 

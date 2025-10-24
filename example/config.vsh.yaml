@@ -12,6 +12,10 @@ platforms:
   docker:
     image: python:3.10
     setup:
-      - pip install pandas
-      - pip install numpy
-      - apt-get update && apt-get install -y curl
+      - type: python
+        packages:
+          - pandas
+          - numpy
+      - type: apt
+        packages:
+          - curl
