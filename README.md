@@ -2,6 +2,12 @@
 
 A command-line tool written in Go that parses viash configuration files (`config.vsh.yaml`) and provides structured output of their contents.
 
+## Disclaimer
+
+This is a personal project exploring porting a subset of the viash specification to Go.
+
+For any reasonable goal, you should better refer to the [official implementation](https://github.com/viash-io/viash) instead. 
+
 ## Features
 
 - Parse viash config files with proper error handling
@@ -158,4 +164,4 @@ The tool provides clear error messages for common issues:
 
 ## License
 
-GPLv3
+GPLv3. See LICENSE file for details.
